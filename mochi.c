@@ -1,4 +1,4 @@
-/* Mochi - a tiny chibi cat that lives on your desktop.
+/* Mochi - a tiny chibi puppy that lives on your desktop.
  * Plain C + Win32 only (user32/gdi32/kernel32/advapi32). Every shape is drawn by a
  * small built-in anti-aliased rasterizer, so no GDI+, no .NET, no image files.
  * Build: build.cmd (Tiny C Compiler on D:\tcc).
@@ -19,10 +19,11 @@
 typedef unsigned int U32;
 #define C(r,g,b) (0xFF000000u|((U32)(r)<<16)|((U32)(g)<<8)|(U32)(b))
 #define CA(a,r,g,b) (((U32)(a)<<24)|((U32)(r)<<16)|((U32)(g)<<8)|(U32)(b))
-static const U32 OL = C(78,54,50), FUR = C(255,248,240), PATCH = C(248,178,112), PINK = C(255,172,188),
+static const U32 OL = C(78,54,50), FUR = C(255,244,228), PATCH = C(218,150,92), PINK = C(255,150,172),
+    NOSE = C(40,30,34), MUZZLE = C(255,253,248), EARIN = C(196,128,76),
     EYE = C(44,32,48), WHITE = C(255,255,255), BLUSH = CA(130,255,130,160), IRIS = CA(120,150,110,200),
     MOUTH = C(205,84,108), GOLD = C(255,212,74), TEAR = CA(170,150,205,255), BOW = C(255,120,160),
-    COLLAR = C(255,92,124), STRIPE = C(232,146,84), WHISK = CA(150,78,54,50), HATCH = CA(150,235,110,140);
+    COLLAR = C(255,92,124), HATCH = CA(150,235,110,140);
 
 /* missing from TCC headers */
 typedef struct { DWORD cb, faults; SIZE_T peakWs, ws, a, b, c, d, e, f; } PMC;
@@ -266,7 +267,7 @@ static void pounce(float tx, float ty) {
     if (d > mx) { tx = catX + dx / d * mx; ty = catY + dy / d * mx; }
     jtX = tx; jtY = ty; Go(CROUCH);
 }
-static void startYarn(void) { int s = RI(2) ? 1 : -1; yarnX = 130.f * s; yarnV = -170.f * s; Go(YARN); Say(pick(L"a yarn ball!!", L"*wiggles*", L"mine mine mine", 0), 1.6f); }
+static void startYarn(void) { int s = RI(2) ? 1 : -1; yarnX = 130.f * s; yarnV = -170.f * s; Go(YARN); Say(pick(L"a ball!! a ball!!", L"*wiggles*", L"mine mine mine", 0), 1.6f); }
 static void startButterfly(void) { bfX = -120; bfY = -110; Go(BUTTERFLY); Eyes(E_SPARKLE, 1); Say(pick(L"a butterfly!", L"ooh pretty~", 0), 1.6f); }
 static void startBox(void) { Go(BOX); hopT = t; Say(pick(L"if I fits, I sits", L"my box now", L"box!!", 0), 2.2f); }
 static void startEat(int f) { food = f; foodLeft = 1; Go(EAT); }
@@ -277,8 +278,8 @@ static void idle(void) {
     else if (r < 5) { startEat(0); Say(pick(L"ooh, shiny RAM...", L"snack time~", L"*finds a RAM stick*", 0), 1.6f); }
     else if (r < 6) { Go(SPIN); Say(L"tail!!", 1.4f); }
     else if (r < 7) Go(STRETCH);
-    else if (r < 9) { aloofUntil = t + R(5, 11); Say(pick(L"hmph.", L"*ignores you*", L"busy. cat stuff.", 0), 2); }
-    else if (r < 12) Say(pick(L"mrrp?", L"nya~", L"meow :3", L"*stares*", L"pet me?", L"hehe", L"i'm baby", L"*blep*", 0), 1.8f);
+    else if (r < 9) { aloofUntil = t + R(5, 11); Say(pick(L"hmph.", L"*ignores you*", L"busy. puppy stuff.", 0), 2); }
+    else if (r < 12) Say(pick(L"boof?", L"arf~", L"woof :3", L"*stares*", L"pet me?", L"hehe", L"i'm baby", L"*blep*", 0), 1.8f);
     else if (r < 14) startYarn();
     else if (r < 16) startButterfly();
     else if (r < 18) startBox();
@@ -290,7 +291,7 @@ static void on_click(int px, int py, int right) {
     float dx, dy;
     if (st == SLEEP) {
         earTwitch = .4f; if (t - sleepClickT > 3) sleepClicks = 0; sleepClickT = t;
-        if (++sleepClicks >= 3) { Go(STRETCH); Say(L"mrrr... 5 more min", 2); }
+        if (++sleepClicks >= 3) { Go(STRETCH); Say(L"mmf... 5 more min", 2); }
         return;
     }
     if (!isFree()) return;
@@ -312,7 +313,7 @@ static void shortcut(int k) {
     if (!isFree() && k != 5) return;
     switch (k) {
     case 1: emit(8, 18, -60, 6, -26, 1.6f, 1, 0); Say(pick(L"copied! *holds it*", L"I'll keep it safe", 0), 1.8f); break;
-    case 2: emit(8, 0, -120, 0, 60, .9f, 1, 0); sparkles(3, -20); hopT = t; Say(pick(L"*plop* pasted!", L"paste! nya~", 0), 1.6f); break;
+    case 2: emit(8, 0, -120, 0, 60, .9f, 1, 0); sparkles(3, -20); hopT = t; Say(pick(L"*plop* pasted!", L"paste! arf~", 0), 1.6f); break;
     case 3: sparkles(5, -70); Say(pick(L"undo magic~", L"*rewinds time*", 0), 1.6f); break;
     case 4: Eyes(E_HAPPY, 1.5f); sparkles(4, -80); hopT = t; Say(pick(L"saved! good job <3", L"saved~ so proud", 0), 2); break;
     case 5: Go(PEACE); Say(L"cheese!", 1.6f); break;
@@ -341,7 +342,7 @@ static void pet(void) {
     if (t - petT > 4) pets = 0; petT = t;
     Eyes(E_HAPPY, 2); purrUntil = t + 1.6f; hearts(3);
     if (++pets == 6) { hearts(9); Say(L"I LOVE YOU!! <3", 2.5f); }
-    else Say(pick(L"purrr~", L"mrrp <3", L"more pets pls", L"hehe~", L"*purrs loudly*", 0), 1.6f);
+    else Say(pick(L"*tail goes brrr*", L"boof <3", L"more pets pls", L"hehe~", L"*happy wiggles*", 0), 1.6f);
 }
 static void dance(void) { Go(DANCE); danceT = 0; Say(pick(L"dance party!", L"*happy wiggle*", 0), 2); }
 static void on_delete(void) {
@@ -376,7 +377,7 @@ static void every_second(void) {
     if (lastHour < 0) lastHour = lt.wHour;
     if (lt.wMinute == 0 && lt.wHour != lastHour) {
         lastHour = lt.wHour;
-        if (isFree()) { hopT = t; wsprintfW(buf, L"it's %d o'clock! nya~", lt.wHour % 12 ? lt.wHour % 12 : 12); Say(buf, 3); }
+        if (isFree()) { hopT = t; wsprintfW(buf, L"it's %d o'clock! woof!", lt.wHour % 12 ? lt.wHour % 12 : 12); Say(buf, 3); }
     }
     if ((cpuT += 1) >= 2 && GetSystemTimes(&fi, &fk, &fu)) {
         ULONGLONG idle = ((ULONGLONG)fi.dwHighDateTime << 32) | fi.dwLowDateTime;
@@ -410,7 +411,7 @@ static void brain(float dt, POINT c, float mv, int hover) {
     if (hover && mv > .5f && (isFree() || st == BOX)) {     /* cursor rubbing the cat */
         purrUntil = t + .3f; Eyes(E_HAPPY, .4f); rubT += dt;
         if (rubT > 1.2f) { rubT = 0; hearts(1); }
-        if (t - rubSay > 8) { rubSay = t; Say(pick(L"purr~", L"*rubs*", L"mrrrr <3", 0), 1.4f); }
+        if (t - rubSay > 8) { rubSay = t; Say(pick(L"hehe~", L"*rubs*", L"more pets pls <3", 0), 1.4f); }
     }
     if (isFree() && st != TYPE && !hover && path > 2200 * SC && sqrt(netX * netX + netY * netY) < path * .3f && d < 450 * SC) {
         Go(DIZZY); Say(L"@_@ so dizzy...", 2); path = 0; return;
@@ -436,14 +437,14 @@ static void brain(float dt, POINT c, float mv, int hover) {
         break; }
     case SLEEP:
         if ((zT -= dt) < 0) { zT = 1.3f; emit(1, 34.f * face, -58, 9.f * face, -16, 2.4f, R(10, 14), RI(2) ? L"z" : L"Z"); }
-        if (stT > 3 && mv > 2 && d < 130 * SC) { Go(STRETCH); Say(L"mrr..?", 1.5f); }
+        if (stT > 3 && mv > 2 && d < 130 * SC) { Go(STRETCH); Say(L"boof..?", 1.5f); }
         else if (stT > 20 && mv > 2 && R(0, 1) < dt * .08f) { Go(STRETCH); Say(L"*stretch*", 1.5f); }
         break;
     case CROUCH: faceTo(jtX); if (stT > .75f) { jfX = catX; jfY = catY; Go(JUMP); } break;
     case JUMP: {
         float p = minf(1, stT / .42f);
         catX = jfX + (jtX - jfX) * p; catY = jfY + (jtY - jfY) * p - (float)sin(PI * p) * 55 * SC;
-        if (p >= 1) { Go(LAND); sparkles(4, -6); if (RI(2)) Say(pick(L"got it!", L"mine!!", L"nya!", L"*proud*", 0), 1.5f); }
+        if (p >= 1) { Go(LAND); sparkles(4, -6); if (RI(2)) Say(pick(L"got it!", L"mine!!", L"arf!", L"*proud*", 0), 1.5f); }
         break; }
     case LAND: if (stT > .3f) Go(SIT); break;
     case DANGLE: catX = (float)c.x; catY = c.y + 96 * SC; break;
@@ -456,7 +457,7 @@ static void brain(float dt, POINT c, float mv, int hover) {
             if (food == 0) {
                 PMC pm; WCHAR buf[64]; int kb; trim(); pm.cb = sizeof pm; K32GetProcessMemoryInfo(GetCurrentProcess(), &pm, sizeof pm);
                 kb = (int)(pm.ws / 1024); wsprintfW(buf, L"nom! ate my RAM, now %d.%d MB", kb / 1024, (kb % 1024) * 10 / 1024); Say(buf, 3.5f);
-            } else { Say(L"yummy fish <3", 2.5f); hearts(3); }
+            } else { Say(L"yummy bone <3", 2.5f); hearts(3); }
         }
         break;
     case TYPE: if (t - lastKey > 1.3f) Go(SIT); break;
@@ -478,7 +479,7 @@ static void brain(float dt, POINT c, float mv, int hover) {
             }
         } else {
             if (stT < 7 + dt) yarnV = (yarnX >= 0 ? 1 : -1) * 320.f;
-            if (fabs(yarnX) > 170) { Go(SIT); Say(pick(L"come back yarn!", L"that was fun~", 0), 1.6f); }
+            if (fabs(yarnX) > 170) { Go(SIT); Say(pick(L"come back ball!", L"that was fun~", 0), 1.6f); }
         }
         break;
     case BUTTERFLY: {
@@ -518,19 +519,13 @@ static void paw(float px, float py, int beans) {
     } else { line2(px - 2, py + 1.5f, px - 2, py + 4.3f, 1.5f, OL); line2(px + 2, py + 1.5f, px + 2, py + 4.3f, 1.5f, OL); }
 }
 static void raised(float baseX, float toX, float toY, float k) { paw(baseX + (toX - baseX) * k, -4 + (toY + 4) * k, k > .5f); }
-static void tail(const float *p) { bez(p, 12.5f, OL); bez(p, 7.4f, PATCH); }
+static void tail(const float *p) { bez(p, 14, OL); bez(p, 8.8f, PATCH); }
 
-static void ear(float hx, float hy, int side, float twist) {
-    float p[6], inn[6], cx, cy; int i;
-    p[0] = hx + side * 36; p[1] = hy - 8; p[2] = hx + side * 30; p[3] = hy - 44; p[4] = hx + side * 10; p[5] = hy - 29;
-    if (twist != 0) {
-        float mx = (p[0] + p[4]) / 2, my = (p[1] + p[5]) / 2, r = twist * side * PI / 180, ddx = p[2] - mx, ddy = p[3] - my;
-        p[2] = mx + ddx * (float)cos(r) - ddy * (float)sin(r); p[3] = my + ddx * (float)sin(r) + ddy * (float)cos(r);
-    }
-    poly(p, 3, PATCH, OL, 2.6f);
-    cx = (p[0] + p[2] + p[4]) / 3; cy = (p[1] + p[3] + p[5]) / 3 + 2;
-    for (i = 0; i < 3; i++) { inn[2*i] = cx + (p[2*i] - cx) * .5f; inn[2*i+1] = cy + (p[2*i+1] - cy) * .5f; }
-    poly(inn, 3, PINK, 0, 0);
+static void ear(float hx, float hy, int side, float flop) {   /* floppy puppy ear */
+    push(); translate(hx + side * 33, hy - 19); rotate(-side * (6 + flop));
+    ell(side * 1.5f, 17, 22, 40, PATCH, OL, 2.6f);
+    ell(side * 2.5f, 21, 9, 24, EARIN, 0, 0);
+    pop();
 }
 static void bow(float cx, float cy) {
     float l[6], r[6];
@@ -552,8 +547,8 @@ static void face_draw(float hx, float hy, int eye, int mouth) {
     for (s = -1; s <= 1; s += 2) {
         ell_tl(hx + s * 25.5f - 7.5f, hy + 12, 15, 7.5f, BLUSH, 0, 0);
         for (i = 0; i < 3; i++) { float lx = 21 + i * 3.5f; line2(hx + s * (lx + 1.5f), hy + 13.2f, hx + s * lx, hy + 17.2f, 1.1f, HATCH); }
-        line2(hx + s * 35, hy + 8, hx + s * 44, hy + 6, 1.2f, WHISK); line2(hx + s * 35, hy + 13, hx + s * 43, hy + 15, 1.2f, WHISK);
     }
+    ell(hx, hy + 17, 30, 17, MUZZLE, 0, 0);
     for (s = -1; s <= 1; s += 2) {
         float ex = hx + s * 15 + lookX, ey = hy + 5 + lookY; int e = eye;
         if (e == E_WINK) e = s < 0 ? E_HAPPY : E_OPEN;
@@ -576,11 +571,14 @@ static void face_draw(float hx, float hy, int eye, int mouth) {
             if (e == E_TEARY) ell_tl(ex - w / 2 - 1, ey + h / 2 - 5, w + 2, 6, TEAR, 0, 0);
         } }
     }
-    ell_tl(hx - 2.2f, hy + 11, 4.4f, 3.2f, PINK, 0, 0);
-    if (mouth == M_O) ell_tl(hx - 3, hy + 14.5f, 6, 6, MOUTH, OL, 1.5f);
+    /* button nose + always a little tongue blep */
+    ell(hx, hy + 12, 10, 7, NOSE, 0, 0); ell_tl(hx - 3, hy + 9.4f, 3.4f, 2, WHITE, 0, 0);
+    line2(hx, hy + 15, hx, hy + 17, 1.5f, OL);
+    if (mouth == M_O) ell_tl(hx - 3, hy + 17.5f, 6, 6, MOUTH, OL, 1.5f);
     else {
-        arc(hx - 4.5f, hy + 12.5f, 4.5f, 4, 0, 180, 1.5f, OL); arc(hx, hy + 12.5f, 4.5f, 4, 0, 180, 1.5f, OL);
-        if (mouth == M_TONGUE) ell_tl(hx - 2, hy + 15.5f, 4, 4.2f, PINK, 0, 0);
+        float tl = mouth == M_TONGUE ? 8.5f : 5.5f;
+        ell_tl(hx - 3.2f, hy + 17.5f, 6.4f, tl, PINK, OL, 1.3f); line2(hx, hy + 18.5f, hx, hy + 15.5f + tl * .7f, 1, MOUTH);
+        arc(hx - 5, hy + 14.5f, 5, 4.5f, 0, 180, 1.5f, OL); arc(hx, hy + 14.5f, 5, 4.5f, 0, 180, 1.5f, OL);
     }
 }
 
@@ -590,11 +588,12 @@ static void food_draw(float cx, float cy) {
         for (px = cx - w / 2 + 1.5f; px < cx + w / 2 - 2; px += 3) rectf(px, cy + 3.5f, 1.8f, 3, GOLD, 0, 0);
         rectf(cx - w / 2, cy - 4, w, 8, C(46,150,92), OL, 1.5f);
         for (px = cx - w / 2 + 2; px < cx + w / 2 - 6; px += 8) rectf(px, cy - 2.5f, 5.5f, 4, C(40,40,52), 0, 0);
-    } else if (food == 1) {   /* a little fish */
-        float w = 6 + 22 * foodLeft, p[6];
-        p[0] = cx + w / 2 - 1; p[1] = cy; p[2] = cx + w / 2 + 7; p[3] = cy - 5; p[4] = cx + w / 2 + 7; p[5] = cy + 5;
-        poly(p, 3, C(140,186,228), OL, 1.5f);
-        ell(cx, cy, w, 10, C(140,186,228), OL, 1.5f); ell_tl(cx - w / 2 + 3, cy - 2, 2.2f, 2.2f, EYE, 0, 0);
+    } else if (food == 1) {   /* a little bone */
+        float w = 6 + 20 * foodLeft;
+        rectf(cx - w / 2, cy - 2.5f, w, 5, WHITE, OL, 1.3f);
+        ell(cx + w / 2, cy - 3, 6, 6, WHITE, OL, 1.3f); ell(cx + w / 2, cy + 3, 6, 6, WHITE, OL, 1.3f);
+        if (foodLeft > .3f) { ell(cx - w / 2, cy - 3, 6, 6, WHITE, OL, 1.3f); ell(cx - w / 2, cy + 3, 6, 6, WHITE, OL, 1.3f); }
+        rectf(cx - w / 2 + 1, cy - 1.8f, w - 2, 3.6f, WHITE, 0, 0);
     } else {                  /* a glass of water with a straw */
         float g[8], wtr[8], lvl = cy - 3 + (1 - foodLeft) * 8;
         line2(cx + 2, cy - 9, cx + 7, cy - 18, 2.2f, C(255,120,160));
@@ -631,7 +630,7 @@ static void box_front(void) {
 static void draw_cat(void) {
     /* chibi proportions: big head (78x64), tiny body (38x26), stubby paws */
     float bx = 0, by = -13, bw = 38, bh = 26, hx = 0, hy = -50, rot = tilt, sx = 1, sy = 1;
-    float tailSw = (float)sin(t * 2.2) * 7, ph = t * (running ? 18 : 12), br;
+    float tailSw = (float)sin(t * 13) * 11, ph = t * (running ? 18 : 12), br;
     float kL = 0, kR = 0, lxT, lyT, rxT, ryT; int eye = -1, mouth = M_W, feet = 0, wrap = 0, hold = 0, inBox = 0, fan = 0;
     float tw;
     switch (st) {
@@ -692,10 +691,13 @@ static void draw_cat(void) {
     push();
     translate(hx, hy + 26); rotate(rot); translate(-hx, -(hy + 26));
     tw = earTwitch > 0 ? (float)sin(t * 45) * 18 : 0;
-    ear(hx, hy, -1, tw); ear(hx, hy, 1, 0);
     br = (float)sin(t * 2.4) * .8f;
     blob(FUR, hx, hy, 78 + br, 64 - br);
-    line2(hx - 7, hy - 30, hx - 5, hy - 24, 2, STRIPE); line2(hx, hy - 31, hx, hy - 25, 2, STRIPE); line2(hx + 7, hy - 30, hx + 5, hy - 24, 2, STRIPE);
+    { int bouncy = st == WALK || st == DANCE || st == JUMP || st == SPIN;
+      float fl = (float)sin(t * (bouncy ? 14 : 2)) * (bouncy ? 11 : 2.5f);
+      ear(hx, hy, -1, fl + tw * .5f); ear(hx, hy, 1, -fl * .6f); }
+    /* little hair tuft */
+    arc(hx - 6, hy - 36, 7, 8, 180, 200, 2.2f, OL); arc(hx - 1, hy - 37, 7, 9, 180, 200, 2.2f, OL);
     if (night || st == SLEEP) nightcap(hx, hy);
     if (st != SLEEP && !inBox) { arc(hx - 16, hy + 25, 32, 11, 20, 140, 4.2f, COLLAR); bow(hx, hy + 36); }
     face_draw(hx, hy, eye, mouth);
@@ -711,10 +713,10 @@ static void draw_cat(void) {
 static void yarn_draw(void) {
     float c[8], dir = yarnV >= 0 ? 1.f : -1.f, wig = (float)sin(t * 8) * 3;
     c[0] = yarnX - dir * 6; c[1] = -3; c[2] = yarnX - dir * 16; c[3] = -1 + wig; c[4] = yarnX - dir * 26; c[5] = -4 - wig; c[6] = yarnX - dir * 36; c[7] = -1;
-    bez(c, 1.6f, C(220,90,130));
-    ell(yarnX, -8, 17, 17, C(255,140,170), OL, 2.2f);
+    (void)c;
+    ell(yarnX, -8, 17, 17, C(214,240,80), OL, 2.2f);
     push(); translate(yarnX, -8); rotate(yarnRot);
-    arc(-6, -6, 12, 12, 200, 140, 1.4f, C(215,85,125)); arc(-8, -3, 16, 9, 190, 150, 1.4f, C(215,85,125)); arc(-3, -7, 9, 14, 120, 130, 1.4f, C(215,85,125));
+    arc(-14, -7, 14, 14, -60, 120, 1.6f, WHITE); arc(0, -7, 14, 14, 120, 120, 1.6f, WHITE);
     pop();
 }
 static void butterfly_draw(void) {
@@ -835,8 +837,8 @@ static void autostart_set(int on) {
 }
 static void show_menu(void) {
     HMENU m = CreatePopupMenu(); POINT c; int cmd;
-    AppendMenuW(m, 0, 1, L"Pet Mochi"); AppendMenuW(m, 0, 2, L"Give a fish treat"); AppendMenuW(m, 0, 3, L"Eat some RAM");
-    AppendMenuW(m, 0, 4, L"Play with yarn"); AppendMenuW(m, 0, 5, L"Sit in a box"); AppendMenuW(m, 0, 6, L"Chase a butterfly");
+    AppendMenuW(m, 0, 1, L"Pet Mochi"); AppendMenuW(m, 0, 2, L"Give a bone treat"); AppendMenuW(m, 0, 3, L"Eat some RAM");
+    AppendMenuW(m, 0, 4, L"Play fetch"); AppendMenuW(m, 0, 5, L"Sit in a box"); AppendMenuW(m, 0, 6, L"Chase a butterfly");
     AppendMenuW(m, 0, 8, L"Dance!"); AppendMenuW(m, 0, 7, L"Nap time"); AppendMenuW(m, MF_SEPARATOR, 0, 0);
     AppendMenuW(m, autostart_get() ? MF_CHECKED : 0, 9, L"Start with Windows"); AppendMenuW(m, 0, 10, L"Bye bye (quit)");
     GetCursorPos(&c); SetForegroundWindow(hwnd);
@@ -844,7 +846,7 @@ static void show_menu(void) {
     PostMessageW(hwnd, WM_NULL, 0, 0); DestroyMenu(m);
     switch (cmd) {
     case 1: pet(); break;
-    case 2: startEat(1); Say(L"FISH!!", 1.3f); break;
+    case 2: startEat(1); Say(L"BONE!!", 1.3f); break;
     case 3: startEat(0); Say(L"don't mind if I do", 1.5f); break;
     case 4: startYarn(); break;
     case 5: startBox(); break;
@@ -922,12 +924,12 @@ static LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM w, LPARAM l) {
     case WM_MOUSEMOVE:
         if (held && st != DANGLE) {
             POINT c; GetCursorPos(&c);
-            if (abs(c.x - heldAt.x) + abs(c.y - heldAt.y) > 6) { Go(DANGLE); dangleEye = RI(2) ? E_WIDE : E_HAPPY; Say(pick(L"wheee!", L"put me down~", L"nya?!", L"uppies!", 0), 1.8f); }
+            if (abs(c.x - heldAt.x) + abs(c.y - heldAt.y) > 6) { Go(DANGLE); dangleEye = RI(2) ? E_WIDE : E_HAPPY; Say(pick(L"wheee!", L"put me down~", L"arf?!", L"uppies!", 0), 1.8f); }
         }
         return 0;
     case WM_LBUTTONUP:
         if (!held) return 0; held = 0; ReleaseCapture();
-        if (st == DANGLE) { Go(LAND); Say(L"mrrp!", 1.2f); } else pet();
+        if (st == DANGLE) { Go(LAND); Say(L"boof!", 1.2f); } else pet();
         return 0;
     case WM_LBUTTONDBLCLK: dance(); return 0;
     case WM_RBUTTONUP: show_menu(); return 0;
@@ -971,7 +973,7 @@ int WINAPI WinMain(HINSTANCE hi, HINSTANCE prev, LPSTR cmd, int show) {
     rs ^= (unsigned)q0.QuadPart | 1;
     GetCursorPos(&lastCur);
     GetLocalTime(&lt);
-    Say(lt.wHour >= 22 || lt.wHour < 5 ? L"it's late... *yawn* hi~" : lt.wHour < 12 ? L"good morning! nya~" : lt.wHour < 17 ? L"good afternoon~ I'm Mochi" : L"good evening~ nya", 3);
+    Say(lt.wHour >= 22 || lt.wHour < 5 ? L"it's late... *yawn* hi~" : lt.wHour < 12 ? L"good morning! woof~" : lt.wHour < 17 ? L"good afternoon~ I'm Mochi" : L"good evening~ arf", 3);
     curInterval = 33; SetTimer(hwnd, 1, 33, 0);
 
     while (GetMessageW(&msg, 0, 0, 0) > 0) { TranslateMessage(&msg); DispatchMessageW(&msg); }
